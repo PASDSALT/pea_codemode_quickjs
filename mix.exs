@@ -83,15 +83,18 @@ defmodule PeaCodemodeQuickJS.MixProject do
   def project do
     [
       app: :pea_codemode_quickjs,
-      version: "0.1.1",
+      version: "0.2.0",
       description:
         "Run JavaScript tool calls for Pea with QuickJS-NG compiled to WebAssembly and hosted by Wasmtime.",
       source_url: "https://github.com/PASDSALT/pea_codemode_quickjs",
       package: [
         licenses: ["MIT"],
-        links: %{"GitHub" => "https://github.com/PASDSALT/pea_codemode_quickjs"},
+        links: %{
+          "GitHub" => "https://github.com/PASDSALT/pea_codemode_quickjs",
+          "Changelog" => "https://github.com/PASDSALT/pea_codemode_quickjs/blob/main/CHANGELOG.md"
+        },
         files:
-          ~w(lib mix.exs README.md LICENSE .formatter.exs examples native/Cargo.toml native/Cargo.lock native/src c/Makefile c/shim.c vendor/quickjs-ng notices priv/codemode.wasm)
+          ~w(lib mix.exs README.md CHANGELOG.md LICENSE .formatter.exs examples native/Cargo.toml native/Cargo.lock native/src c/Makefile c/shim.c vendor/quickjs-ng notices priv/codemode.wasm)
       ],
       elixir: "~> 1.20",
       compilers: [:codemode_host | Mix.compilers()],
@@ -115,7 +118,7 @@ defmodule PeaCodemodeQuickJS.MixProject do
 
   defp deps do
     [
-      {:pea, "~> 0.1.1"},
+      {:pea, "~> 0.2.0"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       # :test too, so the `docs` step of `mix check` (preferred env: test) can run.
@@ -138,7 +141,7 @@ defmodule PeaCodemodeQuickJS.MixProject do
   end
 
   defp docs do
-    [main: "readme", source_ref: "v0.1.1", extras: ["README.md"]]
+    [main: "readme", source_ref: "v0.2.0", extras: ["README.md", "CHANGELOG.md"]]
   end
 
   defp dialyzer do

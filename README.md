@@ -23,7 +23,7 @@ Pea's `Pea.Tool.Codemode` lets a model replace those round trips with one JavaSc
 ### Components
 
 - **`priv/codemode.wasm`** — Committed WebAssembly reactor module built from vendored `quickjs-ng v0.17.0` (`vendor/quickjs-ng/`) and a small C shim (`c/shim.c`).
-- **`priv/codemode-host`** — Small Rust host (`native/`) built on Wasmtime (`wasmtime` and `wasmtime-wasi` 49.0.1), compiled automatically during `mix compile` via `cargo build --release --locked`. It speaks Pea's [codemode runtime protocol v1](https://github.com/PASDSALT/pea/blob/v0.1.1/guides/reference/codemode-runtime-protocol.md) over stdin/stdout and reports its engine as `quickjs-ng v0.17.0`.
+- **`priv/codemode-host`** — Small Rust host (`native/`) built on Wasmtime (`wasmtime` and `wasmtime-wasi` 49.0.1), compiled automatically during `mix compile` via `cargo build --release --locked`. It speaks Pea's [codemode runtime protocol v1](https://github.com/PASDSALT/pea/blob/v0.2.0/guides/reference/codemode-runtime-protocol.md) over stdin/stdout and reports its engine as `quickjs-ng v0.17.0`.
 - **`Pea.Codemode.QuickJS`** — Elixir module implementing `Pea.Codemode.Runtime` (`Pea.Codemode.QuickJS.command/1`), returning `{:ok, {executable, args}}` on success for `Pea.Codemode.Client` and `Pea.Tool.Codemode`.
 
 ### Scripts vs. the tools they invoke
@@ -56,15 +56,15 @@ Add `:pea` and `:pea_codemode_quickjs` to your `mix.exs` dependencies:
 ```elixir
 def deps do
   [
-    {:pea, "~> 0.1.1"},
-    {:pea_codemode_quickjs, "~> 0.1.1"}
+    {:pea, "~> 0.2.0"},
+    {:pea_codemode_quickjs, "~> 0.2.0"}
   ]
 end
 ```
 
-### Run the standalone offline example (no `llama-server` or API keys needed)
+### Run the standalone offline example (no model server or API keys needed)
 
-From a checkout of this repository, run [examples/offline.exs](https://github.com/PASDSALT/pea_codemode_quickjs/blob/v0.1.1/examples/offline.exs). It executes a JavaScript script through `Pea.Tool.Codemode` that calls `Pea.Tool.Read` on itself, prints its line count, and returns a boolean—making no model calls:
+From a checkout of this repository, run [examples/offline.exs](https://github.com/PASDSALT/pea_codemode_quickjs/blob/v0.2.0/examples/offline.exs). It executes a JavaScript script through `Pea.Tool.Codemode` that calls `Pea.Tool.Read` on itself, prints its line count, and returns a boolean—making no model calls:
 
 ```sh
 mix deps.get --check-locked
@@ -78,7 +78,7 @@ Pass `runtime: Pea.Codemode.QuickJS` in a session's `:codemode` options and tag 
 ```elixir
 {:ok, session} =
   Pea.start_session(
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b"),
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"),
     root: File.cwd!(),
     tools: [
       {Pea.Tool.Read, codemode: :on},
@@ -100,7 +100,7 @@ To inspect the resolved host executable and WebAssembly module path directly, ca
 # args:       [".../priv/codemode.wasm"]
 ```
 
-See Pea's [How to batch tool calls with codemode](https://github.com/PASDSALT/pea/blob/v0.1.1/guides/howtos/how-to-batch-tool-calls-with-codemode.md) guide for full session usage and structured tool outputs.
+See Pea's [How to batch tool calls with codemode](https://github.com/PASDSALT/pea/blob/v0.2.0/guides/howtos/how-to-batch-tool-calls-with-codemode.md) guide for full session usage and structured tool outputs.
 
 ### Run the test suite and rebuild `priv/codemode.wasm`
 
@@ -123,12 +123,12 @@ make -B -C c WASI_SDK=/path/to/wasi-sdk
 
 ## License and dependencies
 
-The [MIT License](https://github.com/PASDSALT/pea_codemode_quickjs/blob/v0.1.1/LICENSE) covers this repository's original Elixir, Rust, and C shim code, tests, examples, and documentation.
+The [MIT License](https://github.com/PASDSALT/pea_codemode_quickjs/blob/v0.2.0/LICENSE) covers this repository's original Elixir, Rust, and C shim code, tests, examples, and documentation.
 
-See [third-party notices](https://github.com/PASDSALT/pea_codemode_quickjs/blob/v0.1.1/notices/README.md) for the vendored QuickJS-NG `v0.17.0` engine sources and the WASI SDK `32.0` runtime components (`wasi-libc`, `dlmalloc`, and LLVM `compiler-rt`) linked into `priv/codemode.wasm`.
+See [third-party notices](https://github.com/PASDSALT/pea_codemode_quickjs/blob/v0.2.0/notices/README.md) for the vendored QuickJS-NG `v0.17.0` engine sources and the WASI SDK `32.0` runtime components (`wasi-libc`, `dlmalloc`, and LLVM `compiler-rt`) linked into `priv/codemode.wasm`.
 
 Mix and Cargo fetch dependencies separately, each under its own license:
 
-- **Elixir runtime:** [pea](https://github.com/PASDSALT/pea) (MIT, `~> 0.1.1`), along with Pea's Hex dependencies.
+- **Elixir runtime:** [pea](https://github.com/PASDSALT/pea) (MIT, `~> 0.2.0`), along with Pea's Hex dependencies.
 - **Elixir development and test:** [credo](https://hex.pm/packages/credo) (MIT), [dialyxir](https://hex.pm/packages/dialyxir) (Apache 2.0), and [ex_doc](https://hex.pm/packages/ex_doc) (Apache 2.0).
 - **Rust host (`native/`):** `wasmtime`, `wasmtime-wasi`, `anyhow`, and `serde_json` (plus their transitive crates), locked in `native/Cargo.lock`.
